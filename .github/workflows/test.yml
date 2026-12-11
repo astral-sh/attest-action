@@ -15,8 +15,12 @@ permissions: {}
 
 jobs:
   test:
-    name: Unit tests
+    name: Unit tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-slim
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
 
     permissions:
       contents: read
@@ -31,6 +35,10 @@ jobs:
         with:
           version: latest-known
           require-checksums: true
+          python-version: ${{ matrix.python-version }}
+
+      - name: Check the locked runtime dependencies
+        run: uv run --locked --no-dev python -c "import action"
 
       - run: make test
 
@@ -163,6 +171,7 @@ jobs:
 
   all-tests-pass:
     name: All tests pass
+    if: ${{ always() }}
     runs-on: ubuntu-slim
 
     needs:
